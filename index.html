@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Dashboard Mashup</title>
+
+<!-- ICONOS -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+<style>
+body {
+    font-family: Arial;
+    background: #1e1e2f;
+    color: white;
+    margin: 0;
+}
+h2 { margin: 5px 0; }
+
+.container {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    padding: 10px;
+}
+
+.card {
+    background: #2e2e3e;
+    padding: 10px;
+    border-radius: 10px;
+    overflow-y: auto;
+    max-height: 300px;
+}
+
+input, button {
+    padding: 5px;
+    margin: 5px 0;
+    width: 95%;
+}
+
+img { max-width: 100px; }
+
+/* REDES */
+.red {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 5px;
+    border-radius: 5px;
+    cursor: pointer;
+    transition: 0.3s;
+}
+.red:hover {
+    background: #44445a;
+}
+.red i {
+    font-size: 20px;
+}
+
+/* PRODUCTOS */
+.producto {
+    background: #3a3a4f;
+    margin: 5px 0;
+    padding: 5px;
+    border-radius: 8px;
+    text-align: center;
+}
+.producto img {
+    max-width: 80px;
+    height: 80px;
+    object-fit: contain;
+}
+</style>
+</head>
+
+<body>
+
+<h1 style="text-align:center;">🌐 Dashboard Mashup APIs</h1>
+
+<div class="container">
+
+<!-- 1. GEOLOCALIZACIÓN -->
+<div class="card">
+<h2>📍 Geolocalización</h2>
+<p id="ubicacion">Obteniendo ubicación...</p>
+<iframe id="mapa" width="100%" height="200"></iframe>
+</div>
+
+<!-- 2. REDES SOCIALES -->
+<div class="card">
+<h2>📱 Redes Sociales</h2>
+<div id="redes">Cargando redes...</div>
+</div>
+
+<!-- 3. E-COMMERCE (BUSCADOR REAL) -->
+<div class="card">
+<h2>🛒 E-commerce</h2>
+<input type="text" id="producto" placeholder="Buscar producto (ej: phone, laptop)" onkeyup="buscarProducto()">
+<div id="resultadoProducto"></div>
+</div>
+
+<!-- 4. BASE DE DATOS -->
+<div class="card">
+<h2>☁️ Base de Datos</h2>
+<input type="text" id="usuario" placeholder="Nombre usuario">
+<button onclick="guardarUsuario()">Guardar</button>
+<ul id="listaUsuarios"></ul>
+</div>
+
+<!-- 5. SMS -->
+<div class="card">
+<h2>📩 SMS</h2>
+<input type="text" id="telefono" placeholder="Número">
+<input type="text" id="mensaje" placeholder="Mensaje">
+<button onclick="enviarSMS()">Enviar</button>
+<p id="estadoSMS"></p>
+</div>
+
+<!-- 6. STREAMING -->
+<div class="card">
+<h2>🎬 Streaming</h2>
+
+<video width="100%" height="200" controls>
+    <source src="video.mp4" type="video/mp4">
+    Tu navegador no soporta video
+</video>
+
+</div>
+
+<script>
+
+//////////////////////////
+// GEOLOCALIZACIÓN
+//////////////////////////
+function obtenerUbicacion() {
+    if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(
+            pos => {
+                let lat = pos.coords.latitude;
+                let lon = pos.coords.longitude;
+
+                document.getElementById("ubicacion").innerText =
+                    `Lat: ${lat}, Lon: ${lon}`;
+
+                document.getElementById("mapa").src =
+                    `https://maps.google.com/maps?q=${lat},${lon}&z=15&output=embed`;
+            },
+            () => {
+                document.getElementById("ubicacion").innerText =
+                    "No se pudo obtener la ubicación ❌";
+            }
+        );
+    }
+}
+
+//////////////////////////
+// REDES SOCIALES
+//////////////////////////
+function cargarRedes() {
+
+    let redesInfo = [
+        {nombre: "Facebook", url: "https://www.facebook.com", icon: "fab fa-facebook"},
+        {nombre: "Instagram", url: "https://www.instagram.com", icon: "fab fa-instagram"},
+        {nombre: "TikTok", url: "https://www.tiktok.com", icon: "fab fa-tiktok"},
+        {nombre: "Twitter / X", url: "https://twitter.com", icon: "fab fa-x-twitter"},
+        {nombre: "YouTube", url: "https://www.youtube.com", icon: "fab fa-youtube"},
+        {nombre: "LinkedIn", url: "https://www.linkedin.com", icon: "fab fa-linkedin"},
+        {nombre: "Snapchat", url: "https://www.snapchat.com", icon: "fab fa-snapchat"},
+        {nombre: "Pinterest", url: "https://www.pinterest.com", icon: "fab fa-pinterest"},
+        {nombre: "Reddit", url: "https://www.reddit.com", icon: "fab fa-reddit"},
+        {nombre: "WhatsApp", url: "https://web.whatsapp.com", icon: "fab fa-whatsapp"},
+        {nombre: "Telegram", url: "https://web.telegram.org", icon: "fab fa-telegram"},
+        {nombre: "Discord", url: "https://discord.com", icon: "fab fa-discord"}
+    ];
+
+    let contenedor = document.getElementById("redes");
+    contenedor.innerHTML = "<h4>🌎 Redes Sociales</h4>";
+
+    redesInfo.forEach(red => {
+        contenedor.innerHTML += `
+        <div class="red" onclick="window.location.href='${red.url}'">
+            <i class="${red.icon}"></i>
+            <span>${red.nombre}</span>
+        </div>
+        `;
+    });
+}
+
+//////////////////////////
+// E-COMMERCE REAL 🔥
+//////////////////////////
+function buscarProducto() {
+    let nombre = document.getElementById("producto").value;
+
+    if(nombre.length < 2){
+        document.getElementById("resultadoProducto").innerHTML = "";
+        return;
+    }
+
+    fetch(`https://dummyjson.com/products/search?q=${nombre}`)
+    .then(res => res.json())
+    .then(data => {
+
+        let div = document.getElementById("resultadoProducto");
+        div.innerHTML = "";
+
+        if(data.products.length > 0){
+            data.products.forEach(producto => {
+                div.innerHTML += `
+                <div class="producto">
+                    <img src="${producto.thumbnail}">
+                    <p><b>${producto.title}</b></p>
+                    <p>$${producto.price}</p>
+                </div>
+                `;
+            });
+        } else {
+            div.innerHTML = "No se encontraron productos ❌";
+        }
+    });
+}
+
+//////////////////////////
+// BASE DE DATOS
+//////////////////////////
+function guardarUsuario() {
+    let usuario = document.getElementById("usuario").value;
+    let lista = JSON.parse(localStorage.getItem("usuarios")) || [];
+    lista.push(usuario);
+    localStorage.setItem("usuarios", JSON.stringify(lista));
+    mostrarUsuarios();
+}
+
+function mostrarUsuarios() {
+    let lista = JSON.parse(localStorage.getItem("usuarios")) || [];
+    let ul = document.getElementById("listaUsuarios");
+    ul.innerHTML = "";
+    lista.forEach(u => {
+        let li = document.createElement("li");
+        li.textContent = u;
+        ul.appendChild(li);
+    });
+}
+mostrarUsuarios();
+
+//////////////////////////
+// SMS
+//////////////////////////
+function enviarSMS() {
+    let tel = document.getElementById("telefono").value;
+    let msg = document.getElementById("mensaje").value;
+
+    document.getElementById("estadoSMS").innerText =
+        `Mensaje enviado a ${tel}: "${msg}" (simulado)`;
+}
+
+//////////////////////////
+// STREAMING
+//////////////////////////
+function verVideo() {
+    document.getElementById("player").src =
+        "https://www.youtube.com/embed/p1v83FIY8QY";
+}
+
+//////////////////////////
+// AUTO INICIO
+//////////////////////////
+window.onload = function() {
+    obtenerUbicacion();
+    cargarRedes();
+};
+
+</script>
+
+</body>
+</html>
